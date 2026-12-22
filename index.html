@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مساعد المتجر</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14302b;--mine:#0f6b5c;--mineink:#fff;--line:#cddbd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1c19;--card:#182925;--ink:#e6f1ee;--mine:#5cc5ae;--mineink:#08201b;--line:#2c433d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1c19;--card:#182925;--ink:#e6f1ee;--mine:#5cc5ae;--mineink:#08201b;--line:#2c433d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,Tahoma,sans-serif;display:flex;flex-direction:column;max-width:640px;margin:auto;padding:0 12px}
+header{padding:10px 0;border-bottom:1px solid var(--line)}
+h1{font-size:1.25rem;margin:0}
+summary{cursor:pointer;font-size:.9rem}
+textarea,input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+textarea{width:100%;height:150px}
+#log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px 0;min-height:0}
+.m{background:var(--card);border-radius:14px;padding:8px 12px;max-width:85%;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.u{background:var(--mine);color:var(--mineink);align-self:flex-end}
+#quick{display:flex;gap:6px;flex-wrap:wrap}
+#quick button{font-size:.85rem;padding:4px 10px}
+.row{display:flex;gap:8px;padding:8px 0 12px}
+#q{flex:1;min-width:0}
+#send{background:var(--mine);color:var(--mineink);font-weight:700}
+button{cursor:pointer}
+button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<header>
+<h1>مساعد المتجر</h1>
+</header>
+<main id="log" aria-live="polite"></main>
+<div id="quick"></div>
+<div class="row">
+<input id="q" placeholder="اكتب سؤالك" aria-label="سؤالك">
+<button id="send">إرسال</button>
+</div>
+<script>
+// عدّل بياناتك هنا
+const WHATSAPP=''; // مثال: 201012345678
+const ANSWERS=[
+[['شحن','توصيل','دليفري','يوصل'],'القاهرة والجيزة 50 جنيه خلال يومين، وباقي المحافظات 80 جنيه خلال 3 إلى 5 أيام.'],
+[['استرجاع','ارجع','أرجع','استبدال','ابدل','أبدل'],'تقدر ترجّع المنتج خلال 14 يوم وهو بحالته الأصلية.'],
+[['دفع','ادفع','أدفع','فيزا','كاش'],'الدفع كاش عند الاستلام أو بالفيزا.'],
+[['مقاس','مقاسات'],'المقاسات المتاحة: S وM وL وXL.'],
+[['سعر','اسعار','أسعار','منتج','عندكم','بكام','تيشيرت','هودي','كاب'],'تيشيرت قطن 250 جنيه، هودي 550 جنيه، كاب 150 جنيه.']
+];
+const $=id=>document.getElementById(id),log=$('log'),q=$('q');
+function add(text,mine){const d=document.createElement('div');d.className='m'+(mine?' u':'');d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function ask(text){
+text=text.trim();if(!text)return;q.value='';add(text,true);
+const hit=ANSWERS.find(a=>a[0].some(k=>text.includes(k)));
+const d=add(hit?hit[1]:'مش متأكد من إجابة السؤال ده، تواصل معانا وهنساعدك.');
+if(!hit&&WHATSAPP){const a=document.createElement('a');a.href='https://wa.me/'+WHATSAPP;a.textContent=' كلمنا على واتساب';a.style.color='inherit';d.appendChild(a)}
+}
+add('أهلاً بيك! اسألني عن المنتجات أو الشحن أو الاسترجاع.');
+for(const t of ['الشحن بكام؟','إيه سياسة الاسترجاع؟','عندكم إيه؟']){const b=document.createElement('button');b.textContent=t;b.onclick=()=>ask(t);$('quick').appendChild(b)}
+$('send').onclick=()=>ask(q.value);
+q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)ask(q.value)};
+</script>
+</body>
+</html>
